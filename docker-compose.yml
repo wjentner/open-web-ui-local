@@ -1,0 +1,29 @@
+services:
+  bag:
+    image: wjentner/bag:latest
+    build:
+      context: ./bedrock-access-gateway/src
+      dockerfile: Dockerfile_ecs
+    env_file:
+      - .env
+    ports:
+      - "8000:8080"
+
+  open-webui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/open-webui/open-webui:${WEBUI_DOCKER_TAG-main}
+    container_name: open-webui
+    volumes:
+      - open-webui:/app/backend/data
+    depends_on:
+      - ollama
+    ports:
+      - ${OPEN_WEBUI_PORT-3000}:8080
+    environment:
+      - 'OLLAMA_BASE_URL=http://ollama:11434'
+      - 'WEBUI_SECRET_KEY='
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
